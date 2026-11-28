@@ -40,8 +40,8 @@ el enunciado:
 
 - un **horario de atención**: dentro del horario las llamadas suenan y fuera de
   él van al buzón de voz;
-- un **cuarto de conferencias**;
-- **transferencia** de llamadas entre extensiones;
+- un **cuarto de conferencias**.
+- **transferencia** de llamadas entre extensiones.
 - un **menú de voz** para quien llama al número público, que permite marcar la
   extensión directamente o presionar 1 (todos los teléfonos), 2 (celular) o
   3 (computadora);
@@ -61,15 +61,14 @@ para escuchar el menú de la central.
 | Equipo anfitrión | Laptop con Windows | Ejecuta la máquina virtual y el softphone de la computadora |
 | Virtualización | Oracle VirtualBox | Máquina virtual `telsolis`, red en modo puente (192.168.77.170) |
 | Sistema operativo | Ubuntu Server 26.04.1 LTS | Sistema de la máquina virtual |
-| PBX | Asterisk 22.5.2 | Central telefónica, con el canal SIP `chan_pjsip` |
-| Sincronización de hora | chrony | Mantiene la hora correcta, necesaria para el horario de atención |
+| PBX | Asterisk 22.5.2 | Central telefónica, |
 | Softphones | Linphone para Windows e iOS | Extensiones 1001 (computadora) y 1002 (celular) |
 | Proveedor SIP | Ring.cr (portal sip.cr) | Troncal SIP y número público +506 4600-8422 |
 | Acceso remoto | OpenSSH (`ssh`, `scp`) | Administración de la VM y copia de los archivos de configuración |
 | Control de versiones | Git y GitHub (repositorio `Telsolis`) | Historial de la configuración y de la documentación |
 | Documentación | Markdown | Esta documentación |
 
-El proyecto no requirió scripts propios en C o Python: toda la funcionalidad se
+El proyecto no requirió scripts propios en C o Python, toda la funcionalidad se
 implementó con la configuración de Asterisk y su plan de marcado.
 
 ## 3. Diseño
@@ -96,7 +95,6 @@ una IP pública fija.
 | 8000 | Cuarto de conferencias |
 | 8500 | Buzón de voz |
 | 9000 | Llamada externa simulada (entra al menú) |
-| 9001 a 9003 | Grabación de los audios del menú |
 | 8 dígitos que empiezan del 2 al 8 | Llamadas salientes a Costa Rica |
 | +506 4600-8422 | Número público: llamadas entrantes al menú |
 
@@ -159,7 +157,7 @@ hay y `*3` sale de la sala.
 | Con aviso (consultada) | `*2` + extensión | Quien transfiere habla primero con el destino; quien espera escucha música |
 
 Las teclas se definen en `features.conf`. Quien llama desde afuera no puede
-transferir; solo las extensiones internas.
+transferir, solo las extensiones internas.
 
 ### 3.8 Troncal y llamadas salientes
 
@@ -175,8 +173,6 @@ por la troncal y muestra el número público como identificador de llamada.
 
 | Decisión | Justificación |
 |---|---|
-| PJSIP en lugar de `chan_sip` | `chan_sip` fue eliminado de Asterisk a partir de la versión 21 |
-| Códecs G.711 (`ulaw`, `alaw`) | Los soportan todos los softphones y el proveedor |
 | Todo el audio pasa por Asterisk | Necesario para detectar las teclas de transferencia, grabar, mezclar conferencias y atravesar el NAT |
 | Subrutinas para llamar | El menú y las llamadas internas comparten la misma lógica de horario y buzón |
 | Troncal por registro | Funciona detrás del router, sin IP pública fija |
@@ -188,8 +184,7 @@ por la troncal y muestra el número público como identificador de llamada.
 **Máquina virtual.** La central corre en una máquina virtual de VirtualBox con
 Ubuntu Server 26.04. El adaptador de red está en modo puente, para que la VM
 tenga su propia dirección en la red local, igual que cualquier otro
-dispositivo. La zona horaria está en America/Costa_Rica y la hora se sincroniza
-con chrony, porque el horario de atención depende de ella.
+dispositivo. La zona horaria está en America/Costa_Rica, por lo que el horario de atención depende de ella.
 
 **Asterisk.** Se instaló Asterisk 22.5.2 desde los repositorios de Ubuntu
 (`apt install asterisk`) y se habilitó para arrancar con el sistema. Los
@@ -198,7 +193,7 @@ módulos principales que usa la central son:
 | Módulo | Función |
 |---|---|
 | `chan_pjsip` | Extensiones y troncal SIP |
-| `app_voicemail` | Buzón de voz (se desactivó la variante `app_voicemail_odbc`, que entraba en conflicto) |
+| `app_voicemail` | Buzón de voz |
 | `app_confbridge` | Cuarto de conferencias |
 | `features` | Teclas de transferencia |
 
@@ -209,14 +204,11 @@ aparte que solo existen en la VM.
 
 **Softphones.** En la computadora y en el celular se instaló Linphone con una
 cuenta SIP: usuario 1001 o 1002, su contraseña, la IP de la VM como dominio y
-transporte UDP. En el celular (iOS) se desactivó el cifrado del audio.
+transporte UDP. 
 
 **Troncal.** Con el plan para estudiantes de Ring.cr se creó una troncal en su
 portal, con soporte para NAT, y se le asignó el número +506 4600-8422. La
 central se registra en el servidor del proveedor, 148.227.162.40.
-
-**Audios del menú.** Se grabaron con voz propia desde un teléfono, marcando 9001
-(menú), 9002 (opción inválida) y 9003 (despedida).
 
 ## 5. Actividades realizadas por estudiante
 
@@ -262,8 +254,6 @@ transferencias, menú de voz y llamadas entrantes y salientes.
 
 | Problema | Solución |
 |---|---|
-| El buzón de voz no funcionaba por un conflicto entre dos módulos | Desactivar el módulo que sobraba |
-| La hora de la VM se desfasaba al pausarla, y el horario fallaba | Sincronizar la hora con chrony y apagar la VM en lugar de pausarla |
 | La VM a veces tenía archivos de configuración desactualizados | Copiar siempre desde el repositorio |
 | La IP del servidor que indicaba el proveedor era privada | El proveedor nos dio la IP pública correcta |
 | El número nuevo tardó en activarse para llamadas entrantes | Esperar la activación del proveedor |
@@ -275,7 +265,6 @@ transferencias, menú de voz y llamadas entrantes y salientes.
 - Los avisos del sistema están en inglés.
 - En iOS, Linphone debe estar abierto para recibir llamadas.
 - Las llamadas externas dependen de la conexión a internet.
-- Las llamadas y el audio no están cifrados.
 
 ### 6.4 Reporte de commits
 
@@ -315,8 +304,7 @@ Escala: [1] Muy malo, [2] Malo, [3] Regular, [4] Bueno, [5] Muy bueno.
 
 ## 7. Lecciones aprendidas
 
-- **Avancen por fases y prueben cada una antes de seguir.** Así cada error tiene
-  pocas causas posibles.
+
 - **Usen la consola de Asterisk (`asterisk -rvvv`).** Muestra paso a paso qué
   hace cada llamada, con ella resolvimos casi todos los problemas.
 - **Prueben todo con llamadas internas antes de conectar la troncal.** Así no
@@ -345,5 +333,5 @@ comentarios que explican su función.
 | `confbridge.conf` | Configuración del cuarto de conferencias |
 | `features.conf` | Teclas de transferencia |
 
-Las contraseñas y los PIN de los buzones están en archivos aparte que solo
+Las contraseñas y los PIN de los buzones están en archivos aparte que se llaman `pjsip_auth.conf` y `voicemail_buzones.conf`
 existen en la VM y están excluidos del repositorio.
