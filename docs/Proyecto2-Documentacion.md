@@ -61,7 +61,7 @@ para escuchar el menú de la central.
 | Equipo anfitrión | Laptop con Windows | Ejecuta la máquina virtual y el softphone de la computadora |
 | Virtualización | Oracle VirtualBox | Máquina virtual `telsolis`, red en modo puente (192.168.77.170) |
 | Sistema operativo | Ubuntu Server 26.04.1 LTS | Sistema de la máquina virtual |
-| PBX | Asterisk 22.5.2 | Central telefónica, |
+| PBX | Asterisk 22.5.2 | Central telefónica. |
 | Softphones | Linphone para Windows e iOS | Extensiones 1001 (computadora) y 1002 (celular) |
 | Proveedor SIP | Ring.cr (portal sip.cr) | Troncal SIP y número público +506 4600-8422 |
 | Acceso remoto | OpenSSH (`ssh`, `scp`) | Administración de la VM y copia de los archivos de configuración |
@@ -238,8 +238,7 @@ central se registra en el servidor del proveedor, 148.227.162.40.
 | 2026-11-19 | Pruebas de conferencias y transferencias | 1.0 |
 | 2026-11-21 | Revisión de la configuración de la central | 2.0 |
 | 2026-11-22 | Pruebas finales | 1.0 |
-| 2026-11-22 | Documentación y preparación de la defensa | 2.5 |
-| | **Total** | **11.5** |
+| | **Total** | **9** |
 
 ## 6. Autoevaluación
 
@@ -265,6 +264,7 @@ transferencias, menú de voz y llamadas entrantes y salientes.
 - Los avisos del sistema están en inglés.
 - En iOS, Linphone debe estar abierto para recibir llamadas.
 - Las llamadas externas dependen de la conexión a internet.
+- La IP de la VM depende de la red en la que esté, si cambia, hay que actualizar la cuenta en Linphone.
 
 ### 6.4 Reporte de commits
 
@@ -279,6 +279,30 @@ transferencias, menú de voz y llamadas entrantes y salientes.
 | `ce47e51` | 2026-11-19 | Asterisk transferencias ciega, consultada y por REFER |
 | `600b707` | 2026-11-21 | Asterisk voice menu, clearer names and cleaner configs |
 | `96d7d60` | 2026-11-22 | Asterisk: troncal Ring.cr con llamadas entrantes y salientes |
+| `d505f15` | 2026-11-23 | PaaS: BIND migrado a la LAN solo-anfitrión 192.168.56.0/24 |
+| `356bd24` | 2026-11-23 | Documentación del proyecto 2 |
+| `8073eed` | 2026-11-23 | PaaS: MySQL en la VM db con usuario de WordPress limitado a web |
+| `69fb4da` | 2026-11-23 | Update Proyecto2-Documentacion.md |
+| `c0d5091` | 2026-11-23 | PaaS: WordPress en la VM web (HTTP) usando la BD de db |
+| `147c85d` | 2026-11-23 | PaaS: CA propia Telsolis Root CA (certificado público y extensiones del servidor web) |
+| `9aec441` | 2026-11-23 | PaaS: WordPress con HTTPS usando certificado de la CA propia |
+| `edc0d07` | 2026-11-23 | PaaS: servicio 2 de Compose, Samba con imagen propia |
+| `44bb4b7` | 2026-11-23 | PaaS: servicio 3 de Compose, ownCloud con MariaDB y Redis |
+| `b49b746` | 2026-11-23 | PaaS: servicio 4 de Compose, correo con docker-mailserver |
+| `2677402` | 2026-11-24 | PaaS: servicio 5, DHCP con Kea en red interna |
+| `58e1a6a` | 2026-11-24 | PaaS: DHCP publicado para la WAN con docker como puerta de enlace |
+| `d4ffb4d` | 2026-11-24 | PaaS: ignorar estado de Terraform y perfiles de VPN |
+| `4d36416` | 2026-11-24 | PaaS: VPN con IaC, Terraform (EC2 + EIP) y Ansible (OpenVPN TAP/TUN por TCP) |
+| `ecd701b` | 2026-11-24 | PaaS: wp-config acepta telsolis.tech detrás del proxy de AWS |
+| `92bdcfa` | 2026-11-24 | PaaS: DNS público telsolis.tech (BIND en AWS), proxy Nginx con Let's Encrypt y web por el túnel VPN |
+| `a852342` | 2026-11-24 | PaaS: servicio 5 de Compose, MySQL como base de datos del CMS en Kubernetes |
+| `50b31dc` | 2026-11-25 | PaaS: Fase 6, WordPress en Kubernetes (k3s) con BD en MySQL de Compose |
+| `a81dcb3` | 2026-11-25 | PaaS: registro cms.telsolis.test para el CMS en Kubernetes |
+| `4d3d1e7` | 2026-11-25 | PaaS: extra 1, Uptime Kuma con monitores y página de estado |
+| `3cbab45` | 2026-11-25 | PaaS: extra 2, Gitea (servidor Git propio) |
+| `a149f69` | 2026-11-25 | PaaS: servicio 6 de Compose, lista de correo cifrada con Schleuder |
+| `ab7aaee` | 2026-11-27 | Delete figuras_nuevas.zip |
+| `01ba840` | 2026-11-28 | Quick documentation fixes |
 
 ### 6.5 Calificación según la rúbrica
 
@@ -304,12 +328,11 @@ Escala: [1] Muy malo, [2] Malo, [3] Regular, [4] Bueno, [5] Muy bueno.
 
 ## 7. Lecciones aprendidas
 
-
 - **Usen la consola de Asterisk (`asterisk -rvvv`).** Muestra paso a paso qué
   hace cada llamada, con ella resolvimos casi todos los problemas.
 - **Prueben todo con llamadas internas antes de conectar la troncal.** Así no
   dependen del proveedor ni gastan crédito.
-- **Busquen el proveedor temprano** y pregunten por planes para estudiantes como ring.cr (patrocinados) la
+- **Busquen el proveedor temprano** y pregunten por planes para estudiantes como ring.cr (patrocinados). La
   troncal fue lo último en funcionar.
 
 ## 8. Bibliografía
@@ -333,5 +356,6 @@ comentarios que explican su función.
 | `confbridge.conf` | Configuración del cuarto de conferencias |
 | `features.conf` | Teclas de transferencia |
 
-Las contraseñas y los PIN de los buzones están en archivos aparte que se llaman `pjsip_auth.conf` y `voicemail_buzones.conf`
-existen en la VM y están excluidos del repositorio.
+Las contraseñas y los PIN de los buzones están en archivos aparte,
+`pjsip_auth.conf` y `voicemail_buzones.conf`, que solo existen en la VM y
+están excluidos del repositorio.
